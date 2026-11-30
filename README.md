@@ -2,12 +2,10 @@
 # Story Kernel — Fast Food Restaurant Mini-OS Simulator
 
 ## Run the project
-1. Download and extract `StoryKernel_FastFood.zip`.
-2. Open the `story_kernel_fast_food` folder.
+1. Download and extract `FastFood_StoryKernel ITEC55.zip`.
+2. Open the `FastFood_StoryKernel ITEC55` folder.
 3. Double-click `index.html` (or open it in Chrome, Edge, or Firefox).
 4. Press **Step** to advance one time unit or **Start** to run automatically.
-
-No installation, server, or external JavaScript library is required. An internet connection is only needed for the optional Google Font.
 
 ## Files
 - `index.html` — page layout and controls.
