@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Story Kernel | Fast Food Restaurant OS Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">SCENARIO-DRIVEN MINI-OS SIMULATOR</p>
+      <h1>Story Kernel <span>Fast Food Restaurant</span></h1>
+    </div>
+    <div class="header-status">
+      <span id="modeBadge" class="pill user">USER MODE</span>
+      <span id="clock" class="clock">Time: 0</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="toolbar panel">
+      <div class="toolbar-left">
+        <label>Scheduling algorithm
+          <select id="algorithm">
+            <option value="FCFS">FCFS</option>
+            <option value="SJF">SJF (non-preemptive)</option>
+            <option value="RR">Round Robin</option>
+            <option value="PRIORITY">Priority (preemptive; lower number = higher priority)</option>
+          </select>
+        </label>
+        <label id="quantumWrap">Time quantum
+          <input id="quantum" type="number" min="1" max="10" value="2">
+        </label>
+        <label>Dashboard view
+          <select id="viewMode">
+            <option value="OS">OS View</option>
+            <option value="STORY">Story View</option>
+          </select>
+        </label>
+      </div>
+      <div class="controls">
+        <button id="startBtn" class="primary">▶ Start</button>
+        <button id="pauseBtn">Ⅱ Pause</button>
+        <button id="stepBtn">Step</button>
+        <button id="resetBtn" class="danger">↺ Reset</button>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat panel"><span>Simulation time</span><strong id="statTime">0</strong></article>
+      <article class="stat panel"><span>Running process</span><strong id="statRunning">None</strong></article>
+      <article class="stat panel"><span>Ready queue</span><strong id="statReady">0</strong></article>
+      <article class="stat panel"><span>Context switches</span><strong id="statSwitches">0</strong></article>
+    </section>
+
+    <section class="panel story-banner" id="storyBanner">
+      <div>
+        <p class="eyebrow">FAST FOOD RESTAURANT STORY</p>
+        <h2>Customer orders are waiting at the kitchen counter.</h2>
+        <p>Each customer order is a process. The CPU is the kitchen's main preparation station. Threads are workers handling tasks such as grilling, frying, and packing.</p>
+      </div>
+      <div class="story-emoji">🍔 🍟 🥤</div>
+    </section>
+
+    <section class="main-grid">
+      <div class="panel">
+        <div class="section-heading"><div><p class="eyebrow">PROCESS MANAGEMENT</p><h2>Process Control Block (PCB)</h2></div><button id="addProcessBtn" class="primary">＋ New order</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>PID / Order</th><th>State</th><th>Priority</th><th>Arrival</th><th>CPU burst</th><th>Remaining</th><th>Parent</th></tr></thead>
+            <tbody id="processRows"></tbody>
+          </table>
+        </div>
+        <div class="selected-actions">
+          <label>Selected process <select id="processSelect"></select></label>
+          <button id="threadBtn">＋ Create thread</button>
+          <button id="joinBtn">Join thread</button>
+          <button id="ioBtn">I/O request</button>
+          <button id="yieldBtn">Yield CPU</button>
+          <button id="terminateBtn" class="danger">Terminate</button>
+          <button id="childBtn">＋ Child process</button>
+        </div>
+        <div id="pcbDetails" class="detail-box">Select a process to inspect its PCB and registers.</div>
+      </div>
+
+      <div class="panel">
+        <div class="section-heading"><div><p class="eyebrow">CPU SCHEDULER</p><h2>Ready queue & CPU</h2></div><span class="pill" id="cpuState">IDLE</span></div>
+        <div class="cpu-card">
+          <div class="cpu-icon">⚙️</div>
+          <div><span class="muted">Currently preparing</span><h3 id="cpuName">No order running</h3><p id="cpuDescription">Press Start or Step to begin.</p></div>
+        </div>
+        <h3 class="small-heading">Ready queue</h3>
+        <div id="readyQueue" class="queue"><span class="muted">No waiting orders</span></div>
+        <h3 class="small-heading">Thread Control Blocks (TCB)</h3>
+        <div class="table-wrap">
+          <table><thead><tr><th>TID</th><th>Process</th><th>Thread state</th><th>Resources</th></tr></thead><tbody id="threadRows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">LIVE EXECUTION</p><h2>Gantt chart</h2></div><span class="muted">Select a block to see why it was scheduled.</span></div>
+      <div id="gantt" class="gantt"><span class="muted">The Gantt chart will appear when the simulation starts.</span></div>
+      <div class="legend"><span><i class="dot running"></i> CPU running</span><span><i class="dot idle"></i> CPU idle</span><span>⇄ Context switch happened here</span></div>
+      <div id="whyBox" class="why-box"><strong>Why?</strong><p>Click any Gantt block after a step to read the scheduler's explanation.</p></div>
+    </section>
+
+    <section class="panel io-devices-panel">
+      <div class="section-heading">
+        <div><p class="eyebrow">INPUT / OUTPUT MANAGEMENT</p><h2>I/O Devices</h2></div>
+        <span class="pill">DEVICE MONITOR</span>
+      </div>
+      <p class="muted">Each device can handle one order at a time. Other orders wait in that device's queue.</p>
+      <div id="ioDeviceRows" class="io-device-grid"></div>
+    </section>
+
+    <section class="bottom-grid">
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">PERFORMANCE</p><h2>Scheduling statistics</h2></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Process</th><th>Waiting</th><th>Turnaround</th><th>Response</th></tr></thead><tbody id="metricRows"></tbody></table></div>
+        <p class="muted" id="averages">Average waiting: — | Average turnaround: — | Average response: —</p>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">KERNEL</p><h2>System calls & kernel log</h2></div><span class="pill kernel">KERNEL</span></div>
+        <div class="syscalls">
+          <button id="createCall">Create process</button><button id="joinCall">Join thread</button><button id="yieldCall">Yield</button><button id="ioCall">I/O request</button>
+        </div>
+        <div id="kernelLog" class="log" aria-live="polite"></div>
+      </section>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">TIME MACHINE</p><h2>Rewind & replay</h2></div><span class="muted">Move to an earlier saved time unit.</span></div>
+      <div class="time-machine"><input id="rewindSlider" type="range" min="0" max="0" value="0"><strong id="rewindLabel">Time 0</strong><button id="rewindBtn">Rewind to selected time</button></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">YOUR IDEAS · SYNCHRONIZATION</p><h2>Deadlock lab</h2></div><button id="resetLabBtn">Reset lab</button></div>
+      <p class="muted">Try this order: A takes Tongs → B takes Basket → A takes Basket → B takes Tongs. Each cook now waits for the other forever.</p>
+      <div class="selected-actions">
+        <button class="lock-btn" data-cook="A" data-lock="Tongs">Cook A → Tongs</button>
+        <button class="lock-btn" data-cook="A" data-lock="Basket">Cook A → Basket</button>
+        <button class="lock-btn" data-cook="B" data-lock="Tongs">Cook B → Tongs</button>
+        <button class="lock-btn" data-cook="B" data-lock="Basket">Cook B → Basket</button>
+        <button id="resolveBtn" class="danger">Resolve (abort Cook B)</button>
+      </div>
+      <div id="deadlockStatus" class="detail-box"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">EXPERIMENT</p><h2>Benchmark: 4 algorithms × 3 workloads</h2></div><button id="benchBtn" class="primary">Run benchmark</button></div>
+      <p class="muted">Runs FCFS, SJF, Round Robin (quantum 2) and Priority on CPU-heavy, I/O-heavy and balanced workloads. Copy the numbers into your documentation. Your running simulation is not touched.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Workload</th><th>Algorithm</th><th>Avg waiting</th><th>Avg turnaround</th><th>Avg response</th><th>Context switches</th></tr></thead>
+        <tbody id="benchRows"><tr><td colspan="6" class="muted">Press "Run benchmark" to fill this table.</td></tr></tbody>
+      </table></div>
+    </section>
+
+    <footer>Story Kernel demo • Simplified educational model • All simulation logic runs in your browser</footer>
+  </main>
+
+  <dialog id="processDialog">
+    <form method="dialog" id="processForm">
+      <div class="section-heading"><h2>Create a fast food order</h2><button type="button" class="close" id="closeProcessDialog" aria-label="Close">✕</button></div>
+      <label>Customer / order name<input id="newName" required maxlength="24" placeholder="e.g. Burger Combo"></label>
+      <div class="form-row"><label>Arrival time<input id="newArrival" type="number" min="0" value="0"></label><label>CPU burst<input id="newBurst" type="number" min="1" value="4"></label><label>Priority<input id="newPriority" type="number" min="1" max="9" value="3"></label></div>
+      <div class="io-form-section">
+        <h3>I/O Burst Settings</h3>
+        <div class="form-row">
+          <label>CPU units before I/O<input id="newIOAfter" type="number" min="1" value="2"></label>
+          <label>I/O burst duration<input id="newIOBurst" type="number" min="1" value="2"></label>
+          <label>I/O device
+            <select id="newIODevice">
+              <option value="Grill">Grill</option>
+              <option value="Fryer">Fryer</option>
+              <option value="Drink Station">Drink Station</option>
+            </select>
+          </label>
+        </div>
+        <p class="muted">The process uses the CPU first, then requests its selected device for the configured I/O duration.</p>
+      </div>
+      <p class="muted">CPU burst is the total number of time units needed at the preparation station.</p>
+      <button id="saveProcess" class="primary" value="default">Create order</button>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
